@@ -104,7 +104,7 @@ async function analyze(text){
           const emergency = !!j.emergency || kwEmergency;
           return { reply: j.reply, emergency, type: emergency ? "emergency" : (j.type || "feeling"),
                    cat: emergency ? "緊急" : (j.category || "その他"),
-                   normalized: emergency ? "" : (j.normalized || text) };
+                   normalized: emergency ? "" : (j.normalized || text).slice(0, 30) };
         }
       }
     }catch(e){ /* タイムアウト・通信失敗 → 下のキーワード判定へ */ }
@@ -112,7 +112,7 @@ async function analyze(text){
   }
   const cat = kwEmergency ? "緊急" : classify(text);
   return { reply: REPLY[cat] || "", emergency: cat === "緊急", type: cat === "緊急" ? "emergency" : "feeling",
-           cat, normalized: cat === "緊急" ? "" : text };
+           cat, normalized: cat === "緊急" ? "" : text.slice(0, 30) };
 }
 
 // ===== データ層(Firebase REST、未設定ならlocalStorage) =====
