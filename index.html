@@ -117,8 +117,6 @@ async function analyze(text){
 
 // ===== データ層(Firebase REST、未設定ならlocalStorage) =====
 const KEY = "meyasu_voices";
-// 古いレコードの読み替え(2026-12-15 のカテゴリ変更前のカテゴリ。種別は 2026-12-16 に honne → feeling)
-const OLD_CAT = {"衛生・トイレ":"衛生", "孤独・プライバシー":"精神", "睡眠・騒音":"睡眠", "防寒・寝具":"その他"};
 const Store = {
   async add(rec){
     if (DB_URL){ await fetch(DB_URL + "/voices.json", {method:"POST", body:JSON.stringify(rec)}); return; }
@@ -128,7 +126,7 @@ const Store = {
     let a;
     if (DB_URL){ const r = await fetch(DB_URL + "/voices.json"); const j = await r.json(); a = j ? Object.values(j) : []; }
     else { try{ a = JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ a = []; } }
-    return a.map(r => ({...r, cat: OLD_CAT[r.cat] || r.cat, type: r.type === "honne" ? "feeling" : r.type}));
+    return a;
   },
   async clear(){
     if (DB_URL){ await fetch(DB_URL + "/voices.json", {method:"DELETE"}); return; }
