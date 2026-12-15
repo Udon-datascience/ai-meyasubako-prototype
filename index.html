@@ -110,10 +110,12 @@ async function analyze(text){
     }catch(e){ /* タイムアウト・通信失敗 → 下のキーワード判定へ */ }
     finally{ clearTimeout(timer); }
   }
+  // キーワード判定では翻訳できないため、normalized は「(カテゴリ)に関する(種別の和訳)」にする(外国語の入力も日本語で集計できるように)
   const cat = kwEmergency ? "緊急" : classify(text);
-  return { reply: REPLY[cat] || "", emergency: cat === "緊急", type: cat === "緊急" ? "emergency" : "feeling",
-           cat, normalized: cat === "緊急" ? "" : text.slice(0, 30) };
+  const type = cat === "緊急" ? "emergency" : "feeling";
+  return { reply: REPLY[cat] || "", emergency: cat === "緊急", type, cat, normalized: cat + "に関する" + TYPE_JA[type] };
 }
+const TYPE_JA = {feeling:"気持ち", request:"要望", question:"質問", emergency:"緊急", spam:"スパム"};
 
 // ===== データ層(Firebase REST、未設定ならlocalStorage) =====
 const KEY = "meyasu_voices";
