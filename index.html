@@ -21,8 +21,6 @@ main{flex:1;overflow-y:auto;padding:12px}
 .b{max-width:82%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.6;background:var(--card);white-space:pre-wrap}
 .u .b{background:var(--user)}
 .warn{background:#FDEDEC;border:1px solid var(--red);color:var(--red)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;padding:6px 12px}
-.chips button{flex:1;min-width:60px;border:1px solid var(--org);background:#fff;color:var(--org);border-radius:16px;padding:6px;font-weight:bold;font-size:12px;font-family:inherit}
 .in{display:flex;gap:6px;padding:8px 12px 12px}
 .in input{flex:1;border:0;border-radius:20px;padding:11px 14px;font-size:16px;font-family:inherit}
 .in button,.btn{background:var(--org);color:#fff;border:0;border-radius:20px;padding:0 16px;font-weight:bold;font-family:inherit;font-size:14px}
@@ -222,15 +220,11 @@ function renderChat(){
   nt.textContent = "ここは避難生活の「声」を届ける場所です。\n※送信した情報は個人が特定されない形で避難所運営に届けられます。\n※AIは医療診断・個別の判断はできません。\n※氏名や部屋番号は書かないでください。";
   main.appendChild(nt);
   addRow(main, "こんにちは。困っていることや、してほしいこと、ただのぐちでも、なんでも話してください。", "a");
-  const chips = el("div", "chips");
-  ["おにぎりが食べたい","トイレが混んでいる","一人になれる場所が欲しい"].forEach(t => {
-    const b = el("button", null, t); b.onclick = () => send(t); chips.appendChild(b);
-  });
   const row = el("div", "in"); const inp = el("input"); inp.placeholder = "ここに入力…"; inp.maxLength = 200;
   const go = el("button", null, "送信"); go.onclick = () => send(inp.value);
   inp.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) send(inp.value); };
   row.append(inp, go);
-  foot.append(chips, row, el("div", "tiny", "AIは診断や判断をしません。緊急時は119。"));
+  foot.append(row, el("div", "tiny", "AIは診断や判断をしません。緊急時は119。"));
   let busy = false;
   async function send(v){
     v = (v || "").trim(); if (!v || busy) return; inp.value = "";
