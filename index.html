@@ -68,7 +68,7 @@ const RELAY_URL = "https://meyasu-relay.meyasu-relay.workers.dev";
 const RELAY_TIMEOUT = 8000; // これを超えたらキーワード判定に切り替える(ms)
 
 // ===== 分類(LLMが使えないときの予備。キーワード判定) =====
-// 上から順に判定する。カテゴリの定義は HANDOFF.md 2.4
+// 上から順に判定する。カテゴリの定義は README.md 5章
 const RULES = [
   [/死にたい|消えたい|もう無理|暴力|殴られ|助けて/, "緊急"],
   [/眠|寝|いびき|うるさ|騒音|消灯/, "睡眠"],
@@ -80,7 +80,7 @@ const RULES = [
 const classify = t => { for (const [re, c] of RULES) if (re.test(t)) return c; return "その他"; };
 const REPLY = {
   "食事":"食事のご要望ですね。お声を運営に届けました。\n(個人が特定されない形でまとめて共有されます)",
-  "身体":"体のことが心配ですね。運営に届けました。具合が悪いときは、避難所の受付に伝えてください。",
+  "身体":"お体のことが心配ですね。運営に届けました。具合が悪いときは、避難所の受付に伝えてください。",
   "精神":"それは心細いですよね。お話ししてくれてありがとうございます。運営に届けました。",
   "衛生":"トイレやお風呂など、衛生のことですね。運営に届けました。",
   "睡眠":"眠りにくいのはつらいですね。運営に届けました。",
@@ -102,7 +102,7 @@ async function analyze(text){
         const j = await r.json();
         if (j && typeof j.reply === "string" && j.reply){
           const emergency = !!j.emergency || kwEmergency;
-          return { reply: j.reply, emergency, type: emergency ? "emergency" : (j.type || "honne"),
+          return { reply: j.reply, emergency, type: emergency ? "emergency" : (j.type || "feeling"),
                    cat: emergency ? "緊急" : (j.category || "その他"),
                    normalized: emergency ? "" : (j.normalized || text) };
         }
@@ -111,13 +111,13 @@ async function analyze(text){
     finally{ clearTimeout(timer); }
   }
   const cat = kwEmergency ? "緊急" : classify(text);
-  return { reply: REPLY[cat] || "", emergency: cat === "緊急", type: cat === "緊急" ? "emergency" : "honne",
+  return { reply: REPLY[cat] || "", emergency: cat === "緊急", type: cat === "緊急" ? "emergency" : "feeling",
            cat, normalized: cat === "緊急" ? "" : text };
 }
 
 // ===== データ層(Firebase REST、未設定ならlocalStorage) =====
 const KEY = "meyasu_voices";
-// 2026-12-15 のカテゴリ変更より前のレコードの読み替え
+// 古いレコードの読み替え(2026-12-15 のカテゴリ変更前のカテゴリ。種別は 2026-12-16 に honne → feeling)
 const OLD_CAT = {"衛生・トイレ":"衛生", "孤独・プライバシー":"精神", "睡眠・騒音":"睡眠", "防寒・寝具":"その他"};
 const Store = {
   async add(rec){
@@ -128,7 +128,7 @@ const Store = {
     let a;
     if (DB_URL){ const r = await fetch(DB_URL + "/voices.json"); const j = await r.json(); a = j ? Object.values(j) : []; }
     else { try{ a = JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ a = []; } }
-    return a.map(r => OLD_CAT[r.cat] ? {...r, cat: OLD_CAT[r.cat]} : r);
+    return a.map(r => ({...r, cat: OLD_CAT[r.cat] || r.cat, type: r.type === "honne" ? "feeling" : r.type}));
   },
   async clear(){
     if (DB_URL){ await fetch(DB_URL + "/voices.json", {method:"DELETE"}); return; }
