@@ -61,7 +61,6 @@ header button{background:none;border:0;color:#fff;font:inherit;font-size:13px;cu
 // Firebase Realtime Database のURL(末尾の / は不要)。空のままだと、この端末のブラウザ内だけで動くお試しモードになります。
 const DB_URL = "https://meyasu-relay-default-rtdb.asia-southeast1.firebasedatabase.app";
 const SHELTER = new URLSearchParams(location.search).get("s") || "渋谷区立〇〇避難所";
-const SEED = [["配給はパンより米がいい","食事",56],["トイレが混んでいる","衛生・トイレ",37],["一人になれる場所が欲しい","孤独・プライバシー",11]];
 // 中継サーバー(Cloudflare Workers)。APIキーは中継サーバー側にだけある。空にするとキーワード判定だけで動く。
 const RELAY_URL = "https://meyasu-relay.meyasu-relay.workers.dev";
 const RELAY_TIMEOUT = 8000; // これを超えたらキーワード判定に切り替える(ms)
@@ -263,7 +262,6 @@ function renderAdmin(){
     let live; try{ live = await Store.all(); }
     catch(e){ st.textContent = "データを取得できません"; return; }
     const m = new Map();
-    SEED.forEach(([t, c, n], i) => m.set(normKey(t), {t, c, n, last: 0}));
     let emergency = 0;
     live.forEach(r => {
       if (r.cat === "緊急" || r.type === "emergency"){ emergency++; return; }
